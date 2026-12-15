@@ -12,6 +12,7 @@ publish = false
 # Internal crates
 sp-core = { path = "crates/sp-core" }
 sp-protocol = { path = "crates/sp-protocol" }
+sp-runner = { path = "crates/sp-runner" }
 sp-store = { path = "crates/sp-store" }
 
 # Desktop shell. Stay on Tauri 2.x: 3.0 is still an alpha.
@@ -31,6 +32,8 @@ schemars = "1.2"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1"
 thiserror = "2.0"
+# Runs the worker process. Tauri already uses it.
+tokio = { version = "1.54", features = ["io-util", "macros", "process", "rt", "sync", "time"] }
 url = "2.5"
 uuid = { version = "1.29", features = ["v7"] }
 

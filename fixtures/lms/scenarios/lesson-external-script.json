@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "lesson-external-script",
+  "name": "Lesson 5: external script",
+  "steps": [
+    { "action": "goto", "path": "/lessons/5" },
+    { "action": "expectText", "target": { "role": "heading" }, "text": "Lesson 5" }
+  ]
+}

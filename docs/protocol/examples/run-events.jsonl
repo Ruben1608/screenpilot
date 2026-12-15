@@ -1,0 +1,9 @@
+{"jsonrpc":"2.0","method":"run.event","params":{"runId":"0197a000-0000-7000-8000-000000000000","seq":0,"atMs":1797379200000,"event":{"type":"stepStarted","index":0}}}
+{"jsonrpc":"2.0","method":"run.event","params":{"runId":"0197a000-0000-7000-8000-000000000000","seq":1,"atMs":1797379200010,"event":{"type":"request","url":"http://localhost:5173/lessons/5"}}}
+{"jsonrpc":"2.0","method":"run.event","params":{"runId":"0197a000-0000-7000-8000-000000000000","seq":2,"atMs":1797379200020,"event":{"type":"response","url":"http://localhost:5173/lessons/5","status":200}}}
+{"jsonrpc":"2.0","method":"run.event","params":{"runId":"0197a000-0000-7000-8000-000000000000","seq":3,"atMs":1797379200030,"event":{"type":"request","url":"http://localhost:5174/widget.js"}}}
+{"jsonrpc":"2.0","method":"run.event","params":{"runId":"0197a000-0000-7000-8000-000000000000","seq":4,"atMs":1797379200040,"event":{"type":"requestBlocked","url":"http://localhost:5174/widget.js"}}}
+{"jsonrpc":"2.0","method":"run.event","params":{"runId":"0197a000-0000-7000-8000-000000000000","seq":5,"atMs":1797379200050,"event":{"type":"stepPassed","index":0}}}
+{"jsonrpc":"2.0","method":"run.event","params":{"runId":"0197a000-0000-7000-8000-000000000000","seq":6,"atMs":1797379200060,"event":{"type":"stepStarted","index":1}}}
+{"jsonrpc":"2.0","method":"run.event","params":{"runId":"0197a000-0000-7000-8000-000000000000","seq":7,"atMs":1797379200070,"event":{"type":"stepFailed","index":1,"message":"Expected \"Lesson 5\" but found \"Lesson 4\"."}}}
+{"jsonrpc":"2.0","method":"run.finished","params":{"runId":"0197a000-0000-7000-8000-000000000000","outcome":"completed"}}

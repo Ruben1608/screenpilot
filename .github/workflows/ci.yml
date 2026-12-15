@@ -20,6 +20,11 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      # The runner's tests use a fake worker written in JavaScript.
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
       - name: Install the Linux libraries Tauri builds against
         run: |
           sudo apt-get update
@@ -54,6 +59,8 @@ jobs:
       - run: npm install -g pnpm@12.29.0
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
+      # The worker's tests drive a real browser.
+      - run: pnpm --filter @screenpilot/worker exec playwright install chromium
       - run: pnpm test
       - run: pnpm --filter @screenpilot/desktop build
 

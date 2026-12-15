@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "quiz-smoke",
+  "name": "Quiz: smoke",
+  "steps": [
+    { "action": "goto", "path": "/quiz" },
+    { "action": "click", "target": { "role": "radio", "name": "Paris" } },
+    { "action": "click", "target": { "role": "radio", "name": "56" } },
+    { "action": "click", "target": { "role": "radio", "name": "H2O" } },
+    { "action": "click", "target": { "role": "button", "name": "Submit" } },
+    { "action": "expectText", "target": { "role": "status" }, "text": "3 / 3" }
+  ]
+}

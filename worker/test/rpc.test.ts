@@ -5,7 +5,7 @@ import { ErrorCodes, PROTOCOL_VERSION } from "../src/protocol.js";
 import { handleLine, serve } from "../src/rpc.js";
 import { example } from "./examples.js";
 
-const handlers = () => createHandlers({ stopRequested: false });
+const handlers = () => createHandlers({ stopRequested: false }, () => {});
 const request = (id: number, method: string, params?: unknown) =>
   JSON.stringify({ jsonrpc: "2.0", id, method, params });
 
@@ -60,7 +60,7 @@ describe("serve", () => {
     const output = new PassThrough();
     const written = collect(output);
     const state = { stopRequested: false };
-    const done = serve(input, output, createHandlers(state), { shouldStop: () => state.stopRequested });
+    const done = serve(input, output, createHandlers(state, () => {}), { shouldStop: () => state.stopRequested });
 
     input.write(`${example("hello.request.json")}\n`);
     input.write("\n"); // blank lines are ignored
