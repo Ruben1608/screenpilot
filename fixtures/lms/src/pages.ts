@@ -1,4 +1,5 @@
 // The HTML of every page. Each page is clean except for its one planted bug.
+import { QUESTIONS } from "./quiz.ts";
 
 export interface PageContext {
   /** Whether the planted bugs are switched on. */
@@ -46,5 +47,40 @@ export function courseList(): string {
         <li><a href="/grades">Grades</a></li>
         <li><a href="/login">Log in</a></li>
       </ul>`,
+  );
+}
+
+/** The quiz. `result` is the score to show, or null before the quiz is submitted. */
+export function quizPage(result: number | null): string {
+  const questions = QUESTIONS.map(
+    ({ name, text, options }) => `<fieldset>
+          <legend>${text}</legend>
+          ${options
+            .map((value) => `<label><input type="radio" name="${name}" value="${value}"> ${value}</label>`)
+            .join("\n          ")}
+        </fieldset>`,
+  ).join("\n        ");
+  const status = result === null ? "" : `<p role="status">${result} / ${QUESTIONS.length}</p>`;
+  return layout(
+    "Quiz",
+    `${status}
+      <form method="post" action="/quiz">
+        ${questions}
+        <button type="submit">Submit</button>
+      </form>`,
+  );
+}
+
+/** The login form. `error` is the message to show, if any. */
+export function loginPage(error: string | null): string {
+  return layout(
+    "Log in",
+    `${error === null ? "" : `<p role="alert">${error}</p>`}
+      <p>Demo account: <strong>student</strong>, password <strong>student-demo</strong>. It protects nothing.</p>
+      <form method="post" action="/login">
+        <p><label>Username <input name="username" autocomplete="username"></label></p>
+        <p><label>Password <input name="password" type="password" autocomplete="current-password"></label></p>
+        <button type="submit">Log in</button>
+      </form>`,
   );
 }
