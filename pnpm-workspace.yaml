@@ -1,5 +1,6 @@
 packages:
   - apps/desktop
+  - fixtures/lms
   - worker
 allowBuilds:
   esbuild: true
