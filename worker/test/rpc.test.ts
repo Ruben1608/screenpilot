@@ -42,10 +42,23 @@ describe("bad input", () => {
   });
 });
 
+/** Everything written to `stream` until it ends. Reading through events works the
+ * same on every Node version; `stream.read()` returns one chunk at a time on Node 26. */
+function collect(stream: PassThrough): Promise<string> {
+  return new Promise((resolve, reject) => {
+    let text = "";
+    stream.setEncoding("utf8");
+    stream.on("data", (chunk: string) => (text += chunk));
+    stream.on("end", () => resolve(text));
+    stream.on("error", reject);
+  });
+}
+
 describe("serve", () => {
   it("writes one JSON line per request and stops after shutdown", async () => {
     const input = new PassThrough();
     const output = new PassThrough();
+    const written = collect(output);
     const state = { stopRequested: false };
     const done = serve(input, output, createHandlers(state), { shouldStop: () => state.stopRequested });
 
@@ -53,8 +66,9 @@ describe("serve", () => {
     input.write("\n"); // blank lines are ignored
     input.write(`${request(2, "worker.shutdown")}\n`);
     await done;
+    output.end();
 
-    const lines = String(output.read() ?? "").trim().split("\n");
+    const lines = (await written).trim().split("\n");
     expect(lines).toHaveLength(2);
     expect(lines.map((line) => JSON.parse(line).id)).toEqual([1, 2]);
     expect(state.stopRequested).toBe(true);
