@@ -4,11 +4,10 @@ An evidence-first QA workbench for learning platforms.
 
 ScreenPilot is a desktop app that tests EdTech and LMS web apps you own or are authorized to test. It drives a real browser through declarative scenarios, records evidence, and reports only what that evidence supports. AI features come later and will only ever suggest; deterministic checks decide.
 
-> **Status: Stage 3 (foundation).**
+> **Status: Stage 4 (first runs), in progress.**
 >
-> - The app opens, stores projects in SQLite, and calls Rust through typed commands.
-> - The browser worker answers a handshake.
-> - Nothing is tested against a target app yet: that is Stage 4.
+> - The app runs two scenarios against the practice LMS in a real browser and shows the result.
+> - It cannot yet check an arbitrary URL, and it only reaches apps on your own computer.
 
 ## What works today
 
@@ -16,7 +15,9 @@ ScreenPilot is a desktop app that tests EdTech and LMS web apps you own or are a
 - Creating a project that points at an app on your own computer (`http://localhost:…` or a loopback address).
 - Projects that persist in SQLite across restarts.
 - Typed calls from React to Rust. The TypeScript side is generated from the Rust code.
-- A browser worker process that speaks the JSON-RPC handshake (`worker.hello`, `worker.shutdown`).
+- Running a scenario in Chromium from the **Runs** page, with its steps, what failed and what was blocked.
+- Stopping a run. Runs stay in the database.
+- An allowlist: a run reaches the project's own address and nothing else.
 
 ## Prerequisites (Windows 10 or 11)
 
@@ -33,8 +34,11 @@ ScreenPilot is a desktop app that tests EdTech and LMS web apps you own or are a
 git clone https://github.com/Ruben1608/screenpilot.git
 cd screenpilot
 pnpm install
+pnpm --filter @screenpilot/worker exec playwright install chromium
 pnpm dev
 ```
+
+To see a run, start the practice LMS in a second terminal with `pnpm fixture`. Then create a project for `http://localhost:5173` and press **Run** on the Runs page.
 
 The first `pnpm dev` compiles the Rust side and can take several minutes. Later starts take seconds.
 
@@ -64,9 +68,10 @@ screenpilot/
 ├─ crates/
 │  ├─ sp-core/            domain types and validation (no I/O)
 │  ├─ sp-store/           SQLite storage and migrations
-│  └─ sp-protocol/        messages between the core and the worker
-├─ worker/                Node.js browser worker (Playwright arrives in Stage 4)
-├─ fixtures/lms/          practice LMS with known bugs, listed in planted-bugs.json
+│  ├─ sp-protocol/        messages between the core and the worker
+│  └─ sp-runner/          starts and supervises the worker for one run
+├─ worker/                Node.js browser worker (Playwright)
+├─ fixtures/lms/          practice LMS with known bugs (planted-bugs.json) and the scenarios
 └─ docs/
    ├─ adr/                architecture decisions and why
    └─ protocol/           the worker protocol and shared example messages
@@ -79,8 +84,8 @@ flowchart LR
   UI["React UI<br/>(WebView2)"] -- "typed commands" --> Core["Rust core<br/>(Tauri)"]
   Core -- SQL --> DB[("SQLite")]
   Core -- "JSON-RPC over stdio" --> Worker["Node.js worker"]
-  Worker -. "Playwright (Stage 4)" .-> Browser["Chromium"]
-  Browser -. HTTP .-> Target["App under test<br/>(localhost)"]
+  Worker -- Playwright --> Browser["Chromium"]
+  Browser -- HTTP --> Target["App under test<br/>(localhost)"]
 ```
 
 The Rust core decides; the worker obeys; anything the browser reports is treated as untrusted input. See [ADR 0001](docs/adr/0001-tauri-with-node-worker.md), [ADR 0002](docs/adr/0002-stdio-json-rpc-protocol.md) and [ADR 0003](docs/adr/0003-sqlite-and-hashed-files.md).
@@ -116,18 +121,18 @@ On Windows the database is `%APPDATA%\dev.screenpilot.desktop\screenpilot.sqlite
 
 ScreenPilot only tests systems you own or are authorized to test.
 
-- **Today:** a project's base URL must be `localhost` or a loopback address.
+- **Today:** a project's base URL must be `localhost` or a loopback address, and a run cannot leave it. See [the protocol notes](docs/protocol/README.md#how-the-allowlist-is-enforced).
 - **Before any remote target is allowed:**
   - an explicit authorization step,
-  - a domain allowlist enforced before and during each run,
+  - the allowlist extended to that domain,
   - an audit of every URL the browser visited.
 
 ## Roadmap
 
 | Stage | What it adds |
 | --- | --- |
-| 3 | Foundation (this) |
-| 4 | Worker with Playwright, a local test LMS, the first real runs |
+| 3 | Foundation (done) |
+| 4 | Worker with Playwright, a local test LMS, the first real runs (this) |
 | 5 | Evidence storage and reports |
 | 6 | AI and context engine, after the deterministic pipeline works |
 | 7 | Testing and refinement |
