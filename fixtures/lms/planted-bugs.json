@@ -1,0 +1,50 @@
+[
+  {
+    "id": "quiz-wrong-score",
+    "page": "/quiz",
+    "expectedRule": "assertion_failed",
+    "description": "A fully correct quiz scores 2 / 3, because the last question has the wrong answer key."
+  },
+  {
+    "id": "lesson-missing-labels",
+    "page": "/lessons/1",
+    "expectedRule": "a11y_violation",
+    "description": "An image has no alt text and a text field has no label."
+  },
+  {
+    "id": "lesson-uncaught-error",
+    "page": "/lessons/2",
+    "expectedRule": "page_error",
+    "description": "A script throws an uncaught error while the page loads."
+  },
+  {
+    "id": "lesson-console-error",
+    "page": "/lessons/3",
+    "expectedRule": "console_error",
+    "description": "A script logs an error to the console. The page itself looks fine."
+  },
+  {
+    "id": "lesson-missing-handout",
+    "page": "/lessons/4",
+    "expectedRule": "http_4xx",
+    "description": "The handout image does not exist, so the request answers 404."
+  },
+  {
+    "id": "lesson-external-script",
+    "page": "/lessons/5",
+    "expectedRule": "policy_block",
+    "description": "The page loads a script from another origin, which the allowlist must block."
+  },
+  {
+    "id": "grades-server-error",
+    "page": "/grades",
+    "expectedRule": "http_5xx",
+    "description": "The grades API answers 500."
+  },
+  {
+    "id": "login-silent-failure",
+    "page": "/login",
+    "expectedRule": null,
+    "description": "A wrong password shows no error message. Runs cannot log in yet, so no rule is expected."
+  }
+]

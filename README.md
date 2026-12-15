@@ -45,10 +45,12 @@ The first `pnpm dev` compiles the Rust side and can take several minutes. Later 
 | `pnpm dev` | Run the desktop app with hot reload |
 | `pnpm build` | Build the Windows installer |
 | `pnpm typecheck` | Type-check all TypeScript |
-| `pnpm test` | Run the TypeScript tests (desktop and worker) |
+| `pnpm test` | Run the TypeScript tests (desktop, worker and fixture) |
 | `cargo test --workspace` | Run the Rust tests and regenerate `bindings.ts` |
 | `cargo fmt --all` | Format the Rust code |
 | `cargo clippy --workspace --all-targets -- -D warnings` | Lint the Rust code the way CI does |
+| `pnpm fixture` | Serve the practice LMS, with its planted bugs, on `http://localhost:5173` |
+| `pnpm fixture --no-bugs` | Serve the same LMS without the bugs |
 | `pnpm --filter @screenpilot/worker dev` | Run the worker on its own and type JSON lines into it |
 
 ## Layout
@@ -64,6 +66,7 @@ screenpilot/
 │  ├─ sp-store/           SQLite storage and migrations
 │  └─ sp-protocol/        messages between the core and the worker
 ├─ worker/                Node.js browser worker (Playwright arrives in Stage 4)
+├─ fixtures/lms/          practice LMS with known bugs, listed in planted-bugs.json
 └─ docs/
    ├─ adr/                architecture decisions and why
    └─ protocol/           the worker protocol and shared example messages
@@ -103,7 +106,7 @@ Pair them with [The Rust Programming Language](https://doc.rust-lang.org/book/),
   1. Run `cargo test --workspace`.
   2. Commit the regenerated `apps/desktop/src/lib/ipc/bindings.ts`. CI fails if it is stale.
 - **Migrations are append-only.** Never edit a migration that has been merged: add a new one.
-- **Never commit secrets.** `.env` files are ignored. Test-account passwords will live in the Windows Credential Manager from Stage 4.
+- **Never commit secrets.** `.env` files are ignored. Test-account passwords will live in the Windows Credential Manager when runs can log in.
 
 ## Where your data lives
 
