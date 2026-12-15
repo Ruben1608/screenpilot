@@ -28,6 +28,12 @@ describe("the server", () => {
     expect((await fetch(`${fixture.url}/`, { method: "DELETE" })).status).toBe(405);
   });
 
+  it("names the LMS port when a fixture is already running", async () => {
+    const port = Number(new URL(fixture.url).port);
+    const otherPort = Number(new URL(fixture.otherUrl).port);
+    await expect(startFixture({ port, otherPort, bugs: true })).rejects.toThrow(`Port ${port} is already in use`);
+  });
+
   it("names the busy port and releases the first one when the second is taken", async () => {
     const busy = Number(new URL(fixture.otherUrl).port);
     const free = await freePort();

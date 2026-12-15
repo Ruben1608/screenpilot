@@ -21,19 +21,20 @@ export interface Fixture {
 
 /** Starts the LMS and the second origin. If either port fails, neither stays open. */
 export async function startFixture(options: FixtureOptions): Promise<Fixture> {
-  const other = await listen(options.otherPort, (req, res) => {
-    if (req.url === "/widget.js") return send(res, 200, "text/javascript", WIDGET);
-    send(res, 404, "text/plain", "Not found");
+  const context: PageContext = { bugs: options.bugs, otherUrl: "" };
+  // The LMS port comes first, so a second start names the port people know.
+  const lms = await listen(options.port, (req, res) => {
+    handleLms(req, res, context).catch((err: unknown) => {
+      console.error("[fixture]", err);
+      res.destroy();
+    });
   });
   try {
-    const context: PageContext = { bugs: options.bugs, otherUrl: `http://localhost:${other.port}` };
-    const lms = await listen(options.port, (req, res) => {
-      handleLms(req, res, context).catch((err: unknown) => {
-        // Only a dropped connection ends up here, so there is nobody left to answer.
-        console.error("[fixture]", err);
-        res.destroy();
-      });
+    const other = await listen(options.otherPort, (req, res) => {
+      if (req.url === "/widget.js") return send(res, 200, "text/javascript", WIDGET);
+      send(res, 404, "text/plain", "Not found");
     });
+    context.otherUrl = `http://localhost:${other.port}`;
     return {
       url: `http://localhost:${lms.port}`,
       otherUrl: context.otherUrl,
@@ -42,7 +43,7 @@ export async function startFixture(options: FixtureOptions): Promise<Fixture> {
       },
     };
   } catch (err) {
-    await other.close();
+    await lms.close();
     throw err;
   }
 }
