@@ -1,0 +1,26 @@
+[package]
+name = "screenpilot-desktop"
+description = "ScreenPilot desktop shell (Tauri 2)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+# The `_lib` suffix keeps the library name distinct from the binary name, which
+# matters on Windows (rust-lang/cargo#8519).
+name = "screenpilot_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build.workspace = true
+
+[dependencies]
+serde.workspace = true
+sp-core.workspace = true
+sp-protocol.workspace = true
+sp-store.workspace = true
+specta.workspace = true
+specta-typescript.workspace = true
+tauri.workspace = true
+tauri-specta.workspace = true
