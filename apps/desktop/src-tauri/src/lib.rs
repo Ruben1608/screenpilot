@@ -5,6 +5,7 @@
 
 mod commands;
 mod error;
+mod runs;
 mod state;
 
 use tauri::Manager;
@@ -24,6 +25,11 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::app_info,
             commands::list_projects,
             commands::create_project,
+            commands::list_scenarios,
+            commands::start_run,
+            commands::cancel_run,
+            commands::list_runs,
+            commands::get_run,
         ])
 }
 

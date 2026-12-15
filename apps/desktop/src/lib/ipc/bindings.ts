@@ -9,6 +9,13 @@ export const commands = {
 	appInfo: (options?: InvokeOptions) => __TAURI_INVOKE<AppInfo>("app_info", undefined, options),
 	listProjects: (options?: InvokeOptions) => typedError<ProjectView[], ApiError>(__TAURI_INVOKE("list_projects", undefined, options)),
 	createProject: (input: NewProjectInput, options?: InvokeOptions) => typedError<ProjectView, ApiError>(__TAURI_INVOKE("create_project", { input }, options)),
+	/** The scenarios that ship with the app. */
+	listScenarios: (options?: InvokeOptions) => typedError<ScenarioView[], ApiError>(__TAURI_INVOKE("list_scenarios", undefined, options)),
+	/** Starts a run and returns at once. The UI follows it with `list_runs`. */
+	startRun: (projectId: string, scenarioId: string, options?: InvokeOptions) => typedError<RunView_Serialize, ApiError>(__TAURI_INVOKE("start_run", { projectId, scenarioId }, options)),
+	cancelRun: (runId: string, options?: InvokeOptions) => typedError<null, ApiError>(__TAURI_INVOKE("cancel_run", { runId }, options)),
+	listRuns: (options?: InvokeOptions) => typedError<RunView_Serialize[], ApiError>(__TAURI_INVOKE("list_runs", undefined, options)),
+	getRun: (runId: string, options?: InvokeOptions) => typedError<RunDetailView_Serialize, ApiError>(__TAURI_INVOKE("get_run", { runId }, options)),
 };
 
 /** Built-in Tauri events */
@@ -69,12 +76,34 @@ export type AppInfo = {
 	dataDir: string,
 	databasePath: string,
 	workerProtocol: number,
+	/**  `false` in an installed build, until the worker is packaged with it. */
+	runsAvailable: boolean,
 };
 
 /**  What the "New project" form sends. */
 export type NewProjectInput = {
 	name: string,
 	baseUrl: string,
+};
+
+export type ObservationView = ObservationView_Serialize | ObservationView_Deserialize;
+
+export type ObservationView_Deserialize = {
+	rule: string,
+	message: string,
+	/**  Counted from 1, as people do. */
+	stepNumber?: number | null,
+	/**  Whether this makes the run fail, or is only shown. */
+	failsRun: boolean,
+};
+
+export type ObservationView_Serialize = {
+	rule: string,
+	message: string,
+	/**  Counted from 1, as people do. */
+	stepNumber: number | null,
+	/**  Whether this makes the run fail, or is only shown. */
+	failsRun: boolean,
 };
 
 /**  A project as the UI sees it. */
@@ -89,6 +118,69 @@ export type ProjectView = {
 	 *  timestamp is never NaN, but the UI still handles the `null` case.
 	 */
 	createdAtMs: number | null,
+};
+
+export type RunDetailView = RunDetailView_Serialize | RunDetailView_Deserialize;
+
+export type RunDetailView_Deserialize = {
+	run: RunView_Deserialize,
+	steps: StepView[],
+	observations: ObservationView_Deserialize[],
+};
+
+export type RunDetailView_Serialize = {
+	run: RunView_Serialize,
+	steps: StepView[],
+	observations: ObservationView_Serialize[],
+};
+
+export type RunStatusView = "running" | "passed" | "failed" | "error" | "cancelled" | "interrupted";
+
+/**  One line in the list of runs. */
+export type RunView = RunView_Serialize | RunView_Deserialize;
+
+/**  One line in the list of runs. */
+export type RunView_Deserialize = {
+	id: string,
+	projectName: string,
+	scenarioName: string,
+	baseUrl: string,
+	status: RunStatusView,
+	/**  Why ScreenPilot could not finish the run. */
+	error?: string | null,
+	/**  Milliseconds since the Unix epoch. See `ProjectView::created_at_ms`. */
+	startedAtMs: number | null,
+	stepsStarted: number,
+	stepCount: number,
+	observationCount: number,
+};
+
+/**  One line in the list of runs. */
+export type RunView_Serialize = {
+	id: string,
+	projectName: string,
+	scenarioName: string,
+	baseUrl: string,
+	status: RunStatusView,
+	/**  Why ScreenPilot could not finish the run. */
+	error: string | null,
+	/**  Milliseconds since the Unix epoch. See `ProjectView::created_at_ms`. */
+	startedAtMs: number | null,
+	stepsStarted: number,
+	stepCount: number,
+	observationCount: number,
+};
+
+export type ScenarioView = {
+	id: string,
+	name: string,
+};
+
+export type StepStatusView = "notRun" | "started" | "passed" | "failed";
+
+export type StepView = {
+	description: string,
+	status: StepStatusView,
 };
 
 /* Tauri Specta runtime */

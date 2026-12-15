@@ -3,6 +3,8 @@
 //! Only this crate talks to the database (docs/adr/0003). Its calls block, so
 //! the desktop shell runs them on a background thread.
 
+mod runs;
+
 use std::path::Path;
 use std::sync::{Mutex, MutexGuard};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -12,10 +14,15 @@ use rusqlite_migration::{M, Migrations};
 use sp_core::{NewProject, Project, ProjectId};
 use url::Url;
 
+pub use runs::RunRecord;
+
 /// Schema changes, applied in order. Never edit a migration that has shipped:
 /// add a new one instead.
 fn migrations() -> Migrations<'static> {
-    Migrations::new(vec![M::up(include_str!("../migrations/0001_projects.sql"))])
+    Migrations::new(vec![
+        M::up(include_str!("../migrations/0001_projects.sql")),
+        M::up(include_str!("../migrations/0002_runs.sql")),
+    ])
 }
 
 /// Errors from the store.
@@ -25,6 +32,8 @@ pub enum StoreError {
     Sqlite(#[from] rusqlite::Error),
     #[error("database migration failed: {0}")]
     Migration(#[from] rusqlite_migration::Error),
+    #[error("could not convert a run to JSON: {0}")]
+    Json(#[from] serde_json::Error),
     #[error("the database lock was poisoned by a crash in another thread")]
     Poisoned,
 }

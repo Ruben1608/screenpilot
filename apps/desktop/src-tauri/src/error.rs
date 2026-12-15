@@ -22,6 +22,14 @@ pub enum ApiErrorCode {
 }
 
 impl ApiError {
+    /// The message tells the user what to change.
+    pub fn validation(message: impl Into<String>) -> Self {
+        Self {
+            code: ApiErrorCode::Validation,
+            message: message.into(),
+        }
+    }
+
     pub fn internal(message: impl Into<String>) -> Self {
         Self {
             code: ApiErrorCode::Internal,

@@ -26,6 +26,9 @@ async function unwrap<T>(pending: Promise<CommandResult<T>>): Promise<T> {
 export const queryKeys = {
   projects: ["projects"] as const,
   appInfo: ["app-info"] as const,
+  scenarios: ["scenarios"] as const,
+  runs: ["runs"] as const,
+  run: (id: string) => ["runs", id] as const,
 };
 
 export function useProjects() {
@@ -47,5 +50,49 @@ export function useAppInfo() {
   return useQuery({
     queryKey: queryKeys.appInfo,
     queryFn: () => commands.appInfo(),
+  });
+}
+
+/** How often to ask for news while a run is going. */
+const POLL_MS = 1_000;
+
+export function useScenarios() {
+  return useQuery({
+    queryKey: queryKeys.scenarios,
+    queryFn: () => unwrap(commands.listScenarios()),
+  });
+}
+
+export function useRuns() {
+  return useQuery({
+    queryKey: queryKeys.runs,
+    queryFn: () => unwrap(commands.listRuns()),
+    refetchInterval: ({ state }) =>
+      state.data?.some((run) => run.status === "running") ? POLL_MS : false,
+  });
+}
+
+export function useRun(id: string) {
+  return useQuery({
+    queryKey: queryKeys.run(id),
+    queryFn: () => unwrap(commands.getRun(id)),
+    refetchInterval: ({ state }) => (state.data?.run.status === "running" ? POLL_MS : false),
+  });
+}
+
+export function useStartRun() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ projectId, scenarioId }: { projectId: string; scenarioId: string }) =>
+      unwrap(commands.startRun(projectId, scenarioId)),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.runs }),
+  });
+}
+
+export function useCancelRun() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (runId: string) => unwrap(commands.cancelRun(runId)),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.runs }),
   });
 }
