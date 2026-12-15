@@ -1,0 +1,28 @@
+# Rust
+target/
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Tauri generated files
+apps/desktop/src-tauri/gen/
+
+# Playwright and test output
+test-results/
+playwright-report/
+*.trace.zip
+
+# Local run artifacts created during development
+.screenpilot/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+.idea/
