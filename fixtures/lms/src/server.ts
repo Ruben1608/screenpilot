@@ -1,7 +1,7 @@
 // Ports, routing, start and stop. Listens on loopback only, never the network.
 import { createServer, type IncomingMessage, type RequestListener, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { courseList, layout, loginPage, quizPage, type PageContext } from "./pages.ts";
+import { courseList, gradesPage, layout, lessonPage, loginPage, quizPage, type LessonNumber, type PageContext } from "./pages.ts";
 import { score } from "./quiz.ts";
 
 export interface FixtureOptions {
@@ -21,7 +21,10 @@ export interface Fixture {
 
 /** Starts the LMS and the second origin. If either port fails, neither stays open. */
 export async function startFixture(options: FixtureOptions): Promise<Fixture> {
-  const other = await listen(options.otherPort, (_req, res) => send(res, 404, "text/plain", "Not found"));
+  const other = await listen(options.otherPort, (req, res) => {
+    if (req.url === "/widget.js") return send(res, 200, "text/javascript", WIDGET);
+    send(res, 404, "text/plain", "Not found");
+  });
   try {
     const context: PageContext = { bugs: options.bugs, otherUrl: `http://localhost:${other.port}` };
     const lms = await listen(options.port, (req, res) => {
@@ -44,13 +47,28 @@ export async function startFixture(options: FixtureOptions): Promise<Fixture> {
   }
 }
 
-/** Pages that only need a GET. */
-function page(pathname: string): string | null {
+const WIDGET = "document.documentElement.dataset.widget = 'loaded';\n";
+
+const svg = (label: string) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="120"><rect width="320" height="120" fill="#e8eef7"/><text x="20" y="65" font-family="sans-serif" fill="#1a1a1a">${label}</text></svg>`;
+
+const ASSETS: Record<string, { type: string; body: string }> = {
+  "/assets/diagram.svg": { type: "image/svg+xml", body: svg("Rain, rivers, sea, clouds") },
+  "/assets/handout.svg": { type: "image/svg+xml", body: svg("Handout") },
+  "/assets/widget.js": { type: "text/javascript", body: WIDGET },
+};
+
+/** The page at a path, or null if there is none. */
+function page(pathname: string, context: PageContext): string | null {
+  const lesson = /^\/lessons\/([1-5])$/.exec(pathname);
+  if (lesson) return lessonPage(Number(lesson[1]) as LessonNumber, context);
   switch (pathname) {
     case "/":
       return courseList();
     case "/quiz":
       return quizPage(null);
+    case "/grades":
+      return gradesPage();
     case "/login":
       return loginPage(null);
     default:
@@ -60,9 +78,20 @@ function page(pathname: string): string | null {
 
 async function handleLms(req: IncomingMessage, res: ServerResponse, context: PageContext): Promise<void> {
   const { pathname } = new URL(req.url ?? "/", "http://localhost");
-  const body = page(pathname);
+  const isRead = req.method === "GET" || req.method === "HEAD";
+
+  const asset = Object.hasOwn(ASSETS, pathname) ? ASSETS[pathname] : undefined;
+  if (isRead && asset) return send(res, 200, asset.type, asset.body);
+  if (isRead && pathname === "/api/grades") {
+    // Planted bug: the API always fails.
+    return context.bugs
+      ? json(res, 500, { error: "grades unavailable" })
+      : json(res, 200, [{ course: "Geography", grade: "A" }]);
+  }
+
+  const body = page(pathname, context);
   if (body === null) return html(res, 404, layout("Page not found", "<p>This page does not exist.</p>"));
-  if (req.method === "GET" || req.method === "HEAD") return html(res, 200, body);
+  if (isRead) return html(res, 200, body);
 
   const isForm = pathname === "/quiz" || pathname === "/login";
   if (req.method !== "POST" || !isForm) return send(res, 405, "text/plain", "Method not allowed");
@@ -92,6 +121,10 @@ async function readForm(req: IncomingMessage): Promise<URLSearchParams | null> {
     if (size <= MAX_FORM_BYTES) chunks.push(chunk);
   }
   return size > MAX_FORM_BYTES ? null : new URLSearchParams(Buffer.concat(chunks).toString("utf8"));
+}
+
+function json(res: ServerResponse, status: number, value: unknown): void {
+  send(res, status, "application/json", JSON.stringify(value));
 }
 
 function html(res: ServerResponse, status: number, body: string): void {

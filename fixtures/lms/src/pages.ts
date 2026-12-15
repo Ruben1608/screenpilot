@@ -84,3 +84,61 @@ export function loginPage(error: string | null): string {
       </form>`,
   );
 }
+
+export type LessonNumber = 1 | 2 | 3 | 4 | 5;
+
+/** One lesson. Each has exactly one planted bug, listed in planted-bugs.json. */
+export function lessonPage(number: LessonNumber, context: PageContext): string {
+  return layout(`Lesson ${number}`, lessonBody(number, context));
+}
+
+function lessonBody(number: LessonNumber, { bugs, otherUrl }: PageContext): string {
+  switch (number) {
+    case 1:
+      // Planted bug: no alt text and no label.
+      return bugs
+        ? `<img src="/assets/diagram.svg">
+      <p>Write down what the diagram shows.</p>
+      <input type="text" name="note">`
+        : `<img src="/assets/diagram.svg" alt="The water cycle">
+      <p>Write down what the diagram shows.</p>
+      <label>Your note <input type="text" name="note"></label>`;
+    case 2:
+      // Planted bug: an uncaught error.
+      return `<p>This lesson keeps track of your progress.</p>${
+        bugs ? `\n      <script>throw new Error("Lesson 2 failed to start");</script>` : ""
+      }`;
+    case 3:
+      // Planted bug: an error that only shows in the console.
+      return `<p>This lesson saves your progress as you read.</p>${
+        bugs ? `\n      <script>console.error("Lesson 3: progress was not saved");</script>` : ""
+      }`;
+    case 4:
+      // Planted bug: the file does not exist.
+      return `<p>Study the handout.</p>
+      <img src="/assets/${bugs ? "missing-handout" : "handout"}.svg" alt="Handout">`;
+    case 5:
+      // Planted bug: the script comes from someone else's website.
+      return `<p>This lesson uses a small widget.</p>
+      <script src="${bugs ? otherUrl : "/assets"}/widget.js"></script>`;
+  }
+}
+
+/** Grades, loaded from an API. The planted bug is in the API, not on this page. */
+export function gradesPage(): string {
+  return layout(
+    "Grades",
+    `<p role="status">Loading grades...</p>
+      <script>
+        fetch("/api/grades").then(async (response) => {
+          const status = document.querySelector("[role=status]");
+          if (!response.ok) {
+            status.textContent = "Grades could not be loaded.";
+            return;
+          }
+          const grades = await response.json();
+          status.textContent = grades.map(({ course, grade }) => course + ": " + grade).join(", ");
+        });
+      </script>`,
+  );
+}
