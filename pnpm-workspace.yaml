@@ -1,0 +1,5 @@
+packages:
+  - apps/desktop
+  - worker
+allowBuilds:
+  esbuild: true

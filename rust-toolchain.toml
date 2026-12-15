@@ -1,0 +1,4 @@
+# Everyone builds with the same compiler. Update it deliberately, in its own PR.
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
