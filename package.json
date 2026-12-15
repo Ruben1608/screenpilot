@@ -1,0 +1,12 @@
+{
+  "name": "screenpilot",
+  "private": true,
+  "packageManager": "pnpm@12.29.0",
+  "scripts": {
+    "dev": "pnpm --filter @screenpilot/desktop tauri dev",
+    "build": "pnpm --filter @screenpilot/desktop tauri build",
+    "fixture": "pnpm --filter @screenpilot/fixture-lms start",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test"
+  }
+}

@@ -1,0 +1,46 @@
+[workspace]
+resolver = "3"
+members = ["apps/desktop/src-tauri", "crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92"
+publish = false
+
+[workspace.dependencies]
+# Internal crates
+sp-core = { path = "crates/sp-core" }
+sp-protocol = { path = "crates/sp-protocol" }
+sp-store = { path = "crates/sp-store" }
+
+# Desktop shell. Stay on Tauri 2.x: 3.0 is still an alpha.
+tauri = "2.13.1"
+tauri-build = "2.8.1"
+tauri-specta = { version = "=2.0.0-rc.30", features = ["derive", "typescript"] }
+specta = { version = "=2.0.0-rc.29", features = ["derive"] }
+specta-typescript = "=0.0.16"
+
+# Storage. rusqlite stays on 0.43 because rusqlite_migration 2.9 needs it, and
+# two SQLite builds cannot link into one app (docs/adr/0003).
+rusqlite = { version = "0.43", features = ["bundled"] }
+rusqlite_migration = "2.9"
+
+# Shared
+schemars = "1.2"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1"
+thiserror = "2.0"
+url = "2.5"
+uuid = { version = "1.29", features = ["v7"] }
+
+# Tests
+tempfile = "3.27"
+
+# Smaller, faster release builds (settings from the official Tauri template).
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true
